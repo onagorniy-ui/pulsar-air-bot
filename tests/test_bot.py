@@ -258,6 +258,16 @@ class I18nTests(unittest.TestCase):
         self.assertEqual(i18n.t("uk", "brief_feat_playout"), "📺 Плейаут (ядро та ефірна сітка)")
         for lang in i18n.SUPPORTED_LANGS:
             self.assertNotIn("CasparCG", i18n.t(lang, "case_text"))
+            feat_last_row = handlers.build_features_keyboard(lang, set()).inline_keyboard[-1]
+            self.assertEqual(
+                [b.callback_data for b in feat_last_row],
+                [handlers.CB_CANCEL, handlers.CB_FEAT_DONE],
+            )
+            confirm_row = handlers.build_confirm_keyboard(lang).inline_keyboard[0]
+            self.assertEqual(
+                [b.callback_data for b in confirm_row],
+                [handlers.CB_CANCEL, handlers.CB_SUBMIT],
+            )
 
     def test_normalize_lang(self) -> None:
         self.assertEqual(i18n.normalize_lang(None), i18n.DEFAULT_LANG)

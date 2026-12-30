@@ -176,12 +176,12 @@ def build_features_keyboard(lang: str, selected: set[str]) -> InlineKeyboardMark
     rows.append(
         [
             InlineKeyboardButton(
-                text=t(lang, "brief_feat_done"),
-                callback_data=CB_FEAT_DONE,
-            ),
-            InlineKeyboardButton(
                 text=t(lang, "brief_cancel_btn"),
                 callback_data=CB_CANCEL,
+            ),
+            InlineKeyboardButton(
+                text=t(lang, "brief_feat_done"),
+                callback_data=CB_FEAT_DONE,
             ),
         ]
     )
@@ -223,16 +223,14 @@ def build_confirm_keyboard(lang: str) -> InlineKeyboardMarkup:
         [
             [
                 InlineKeyboardButton(
-                    text=t(lang, "brief_submit_btn"),
-                    callback_data=CB_SUBMIT,
-                )
-            ],
-            [
-                InlineKeyboardButton(
                     text=t(lang, "brief_cancel_btn"),
                     callback_data=CB_CANCEL,
-                )
-            ],
+                ),
+                InlineKeyboardButton(
+                    text=t(lang, "brief_submit_btn"),
+                    callback_data=CB_SUBMIT,
+                ),
+            ]
         ]
     )
 
