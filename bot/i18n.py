@@ -153,7 +153,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_step3_features": (
             "<b>Крок 3/6.</b> Які опції вам важливі? (Оберіть одну або кілька, потім натисніть «Готово»)"
         ),
-        "brief_feat_playout": "📺 Плейаут + рандаун (ядро та сітка ефіру)",
+        "brief_feat_playout": "📺 Плейаут (ядро та ефірна сітка)",
         "brief_feat_graphics": "🎨 Графіка PulsarHTML",
         "brief_feat_ingest": "📥 MoonIngest + транскодування",
         "brief_feat_redundancy": "🛡 Резервування 1+1",
@@ -321,7 +321,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_step3_features": (
             "<b>Step 3/6.</b> Which capabilities matter to you? (Toggle one or more, then tap «Done»)"
         ),
-        "brief_feat_playout": "📺 Playout + Rundown (Core & Scheduling)",
+        "brief_feat_playout": "📺 Playout (Core & Broadcast Schedule)",
         "brief_feat_graphics": "🎨 PulsarHTML Graphics",
         "brief_feat_ingest": "📥 MoonIngest + Transcoding",
         "brief_feat_redundancy": "🛡 1+1 Hot Redundancy",
@@ -489,7 +489,7 @@ STRINGS: dict[str, dict[str, str]] = {
     #     "brief_step3_features": (
     #         "<b>Шаг 3/6.</b> Какие опции важны? (Выберите одну или несколько, затем нажмите «Готово»)"
     #     ),
-    #     "brief_feat_playout": "📺 Плейаут + рандаун (ядро и сетка эфира)",
+    #     "brief_feat_playout": "📺 Плейаут (ядро и эфирная сетка)",
     #     "brief_feat_graphics": "🎨 Графика PulsarHTML",
     #     "brief_feat_ingest": "📥 MoonIngest + транскодирование",
     #     "brief_feat_redundancy": "🛡 Резервирование 1+1",

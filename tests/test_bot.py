@@ -255,7 +255,7 @@ class I18nTests(unittest.TestCase):
     def test_updated_copy_and_button_labels(self) -> None:
         self.assertEqual(i18n.t("uk", "btn_pricing"), "💰 Тарифи і економіка")
         self.assertEqual(i18n.FEATURE_KEYS[0], "playout")
-        self.assertTrue(i18n.t("uk", "brief_feat_playout"))
+        self.assertEqual(i18n.t("uk", "brief_feat_playout"), "📺 Плейаут (ядро та ефірна сітка)")
         for lang in i18n.SUPPORTED_LANGS:
             self.assertNotIn("CasparCG", i18n.t(lang, "case_text"))
 
