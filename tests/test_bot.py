@@ -240,11 +240,17 @@ class I18nTests(unittest.TestCase):
                 )
 
     def test_pricing_facts_present_in_all_languages(self) -> None:
-        required_facts = ("700", "550", "99.5", "200", "35")
+        required_facts = ("700", "500", "99.5", "200", "35")
         for lang in i18n.SUPPORTED_LANGS:
             pricing = i18n.STRINGS[lang]["pricing_text"]
             for fact in required_facts:
                 self.assertIn(fact, pricing, f"Missing {fact!r} in {lang}.pricing_text")
+            for key in ("choose_lang_prompt", "welcome_text", "pricing_text"):
+                self.assertNotIn("550", i18n.STRINGS[lang][key], f"Old 550 EUR found in {lang}.{key}")
+        self.assertIn("6 000", i18n.STRINGS["uk"]["pricing_text"])
+        self.assertIn("18 000", i18n.STRINGS["uk"]["pricing_text"])
+        self.assertIn("6,000", i18n.STRINGS["en"]["pricing_text"])
+        self.assertIn("18,000", i18n.STRINGS["en"]["pricing_text"])
 
     def test_all_button_texts_btn_demo_distinct(self) -> None:
         texts = i18n.all_button_texts("btn_demo")

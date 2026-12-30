@@ -99,7 +99,7 @@ def format_lead_card(lead: dict[str, Any]) -> str:
         f"🔔 <b>Новий лід #{lead_id} — Pulsar Air</b>",
     ]
     if channels_raw in HIGH_VALUE_CHANNELS:
-        lines.append("🔥 <b>HIGH VALUE (3+ канали / 1 650+ EUR/міс)</b>")
+        lines.append("🔥 <b>HIGH VALUE (3+ канали / 1 500+ EUR/міс)</b>")
     lines.extend(
         [
             f"📌 Статус: <b>{_h(status_label(status))}</b>",
