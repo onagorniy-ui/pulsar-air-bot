@@ -12,10 +12,6 @@ logger = logging.getLogger("pulsar_air_bot.config")
 BASE_DIR = Path(__file__).resolve().parent.parent
 ENV_FILE = BASE_DIR / ".env"
 
-DEFAULT_CONTACT_NAME = "Олег Нагорний"
-DEFAULT_CONTACT_PHONE = "+380 50 441 26 39"
-DEFAULT_CONTACT_EMAIL = "o.nagorniy@gmail.com"
-
 
 @dataclass
 class BotConfig:
@@ -24,9 +20,6 @@ class BotConfig:
     bot_token: str
     admin_group_chat_id: int | None
     admin_user_ids: tuple[int, ...]
-    contact_name: str
-    contact_phone: str
-    contact_email: str
     pdf_path: Path
     pdf_path_en: Path
     db_path: Path
@@ -131,10 +124,6 @@ def load_config(env_path: Path = ENV_FILE) -> BotConfig:
             "Бот запущено у режимі початкового налаштування (/chatid)."
         )
 
-    contact_name = os.environ.get("CONTACT_NAME", "").strip() or DEFAULT_CONTACT_NAME
-    contact_phone = os.environ.get("CONTACT_PHONE", "").strip() or DEFAULT_CONTACT_PHONE
-    contact_email = os.environ.get("CONTACT_EMAIL", "").strip() or DEFAULT_CONTACT_EMAIL
-
     raw_pdf_path = os.environ.get("PDF_PATH", "").strip()
     pdf_path = (
         Path(raw_pdf_path).expanduser()
@@ -160,9 +149,6 @@ def load_config(env_path: Path = ENV_FILE) -> BotConfig:
         bot_token=token,
         admin_group_chat_id=admin_group_chat_id,
         admin_user_ids=admin_user_ids,
-        contact_name=contact_name,
-        contact_phone=contact_phone,
-        contact_email=contact_email,
         pdf_path=pdf_path,
         pdf_path_en=pdf_path_en,
         db_path=db_path,

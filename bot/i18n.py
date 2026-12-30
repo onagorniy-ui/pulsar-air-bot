@@ -52,7 +52,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "btn_how": "⚙️ Як це працює",
         "btn_case": "📺 Кейс і міграція",
         "btn_pdf": "📄 PDF-презентація",
-        "btn_contacts": "📞 Контакти",
         "btn_lang": "🌐 Мова / Language",
         # Info sections + PDF + CTA
         "pricing_text": (
@@ -120,20 +119,11 @@ STRINGS: dict[str, dict[str, str]] = {
             "4. Перемикаємо дистрибуцію на Pulsar Air\n\n"
             "<i>Ваше поточне мовлення продовжує працювати, доки новий потік не буде повністю перевірено.</i>"
         ),
-        "contacts_text": (
-            "<b>📞 Контакти Pulsar Air</b>\n\n"
-            "Готові показати платформу наживо на <b>20-хвилинному демо</b>: "
-            "розберемо вашу схему каналів, формати та план міграції.\n\n"
-            "• Контакт: <b>{contact_name}</b>\n"
-            "• Телефон: <code>{contact_phone}</code>\n"
-            "• Email: <code>{contact_email}</code>\n\n"
-            "Або натисніть кнопку нижче, щоб заповнити короткий бриф прямо в боті."
-        ),
         "cta_book_demo": "📅 Замовити 20-хв демо",
         "pdf_caption": "📄 Презентація Pulsar Air — архітектура, тарифи, кейс і план міграції.",
         "pdf_missing": (
-            "📄 PDF-презентація тимчасово оновлюється. Залиште заявку на демо або "
-            "зв'яжіться з нами у розділі «Контакти», і ми надішлемо актуальний файл напряму."
+            "📄 PDF-презентація тимчасово оновлюється. Залиште заявку на демо "
+            "прямо в боті, і ми надішлемо актуальний файл."
         ),
         # Lead Brief (6 steps)
         "brief_intro": (
@@ -188,9 +178,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_cancelled": "Заявку скасовано. Ви повернулися в головне меню.",
         "brief_submitted": (
             "✅ <b>Заявку #{lead_id} прийнято!</b>\n\n"
-            "Ми зв'яжемося з вами найближчим часом для узгодження 20-хвилинного демо.\n"
-            "Якщо питання термінове — пишіть або телефонуйте: <b>{contact_name}</b>, "
-            "<code>{contact_phone}</code>."
+            "Команда <b>Pulsar Air (Galaxy Solutions)</b> уже отримала ваш бриф і "
+            "зв'яжеться з вами найближчим часом, щоб узгодити 20-хвилинне демо."
         ),
         "brief_expect_button": "Будь ласка, оберіть варіант за допомогою кнопок вище або скасуйте бриф.",
     },
@@ -220,7 +209,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "btn_how": "⚙️ How It Works",
         "btn_case": "📺 Case & Migration",
         "btn_pdf": "📄 PDF Deck",
-        "btn_contacts": "📞 Contacts",
         "btn_lang": "🌐 Language / Мова",
         # Info sections + PDF + CTA
         "pricing_text": (
@@ -288,20 +276,11 @@ STRINGS: dict[str, dict[str, str]] = {
             "4. Distribution switchover\n\n"
             "<i>Your existing broadcast keeps running until the new stream is fully verified.</i>"
         ),
-        "contacts_text": (
-            "<b>📞 Pulsar Air Contacts</b>\n\n"
-            "Book a <b>20-minute live demo</b> to walk through your channel architecture, "
-            "media formats, and migration timeline.\n\n"
-            "• Contact: <b>{contact_name}</b>\n"
-            "• Phone: <code>{contact_phone}</code>\n"
-            "• Email: <code>{contact_email}</code>\n\n"
-            "Or tap the button below to submit a quick project brief right here."
-        ),
         "cta_book_demo": "📅 Book a 20-min Demo",
         "pdf_caption": "📄 Pulsar Air Presentation — architecture, pricing, case study &amp; migration plan.",
         "pdf_missing": (
-            "📄 The PDF deck is currently being updated. Submit a demo brief or reach out via "
-            "«Contacts», and we will send you the latest deck directly."
+            "📄 The PDF deck is currently being updated. Submit a demo request "
+            "right here in the bot, and we will send you the latest deck."
         ),
         # Lead Brief (6 steps)
         "brief_intro": (
@@ -356,8 +335,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_cancelled": "Brief cancelled. You are back in the main menu.",
         "brief_submitted": (
             "✅ <b>Request #{lead_id} received!</b>\n\n"
-            "We will reach out shortly to schedule your 20-minute live demo.\n"
-            "For urgent inquiries: <b>{contact_name}</b>, <code>{contact_phone}</code>."
+            "The <b>Pulsar Air (Galaxy Solutions)</b> team has received your brief and "
+            "will reach out shortly to schedule your 20-minute live demo."
         ),
         "brief_expect_button": "Please select an option using the buttons above or cancel the brief.",
     },

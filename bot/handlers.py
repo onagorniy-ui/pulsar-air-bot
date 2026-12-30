@@ -113,10 +113,7 @@ def build_main_menu_keyboard(lang: str) -> ReplyKeyboardMarkup:
             KeyboardButton(t(lang, "btn_case")),
             KeyboardButton(t(lang, "btn_pdf")),
         ],
-        [
-            KeyboardButton(t(lang, "btn_contacts")),
-            KeyboardButton(t(lang, "btn_lang")),
-        ],
+        [KeyboardButton(t(lang, "btn_lang"))],
     ]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True, is_persistent=True)
 
@@ -397,21 +394,6 @@ async def handle_menu_message(update: Update, context: ContextTypes.DEFAULT_TYPE
 
     if text in all_button_texts("btn_pdf"):
         await send_pdf_deck(update, context, lang)
-        return
-
-    if text in all_button_texts("btn_contacts"):
-        await message.reply_text(
-            t(
-                lang,
-                "contacts_text",
-                contact_name=_h(config.contact_name),
-                contact_phone=_h(config.contact_phone),
-                contact_email=_h(config.contact_email),
-            ),
-            parse_mode=ParseMode.HTML,
-            reply_markup=build_cta_keyboard(lang),
-            disable_web_page_preview=True,
-        )
         return
 
     if text in all_button_texts("btn_lang"):
@@ -743,8 +725,6 @@ async def brief_handle_submit(update: Update, context: ContextTypes.DEFAULT_TYPE
                 lang,
                 "brief_submitted",
                 lead_id=lead["id"],
-                contact_name=_h(config.contact_name),
-                contact_phone=_h(config.contact_phone),
             ),
             parse_mode=ParseMode.HTML,
             reply_markup=build_main_menu_keyboard(lang),
@@ -781,9 +761,9 @@ async def brief_expect_button(update: Update, context: ContextTypes.DEFAULT_TYPE
 
 
 def build_brief_conversation() -> ConversationHandler:
-    demo_button_regex = (
-        "^(" + "|".join(re.escape(txt) for txt in sorted(all_button_texts("btn_demo"))) + ")$"
-    )
+    legacy_contacts = {"📞 Контакти", "📞 Contacts"}
+    entry_texts = sorted(all_button_texts("btn_demo") | legacy_contacts)
+    demo_button_regex = "^(" + "|".join(re.escape(txt) for txt in entry_texts) + ")$"
     return ConversationHandler(
         entry_points=[
             CommandHandler("demo", brief_entry, filters=filters.ChatType.PRIVATE),

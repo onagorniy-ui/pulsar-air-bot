@@ -32,9 +32,6 @@ def _make_config(
         bot_token="123456:TEST-TOKEN",
         admin_group_chat_id=admin_group_chat_id,
         admin_user_ids=admin_user_ids,
-        contact_name="Олег Нагорний",
-        contact_phone="+380 50 441 26 39",
-        contact_email="o.nagorniy@gmail.com",
         pdf_path=tmp_path / "Pulsar_Air_UA.pdf",
         pdf_path_en=tmp_path / "Pulsar_Air_EN.pdf",
         db_path=tmp_path / "pulsar_leads.db",
@@ -269,6 +266,17 @@ class I18nTests(unittest.TestCase):
                 [b.callback_data for b in confirm_row],
                 [handlers.CB_CANCEL, handlers.CB_SUBMIT],
             )
+
+    def test_no_personal_contacts_in_code_or_i18n(self) -> None:
+        for lang in i18n.SUPPORTED_LANGS:
+            self.assertNotIn("btn_contacts", i18n.STRINGS[lang])
+            self.assertNotIn("contacts_text", i18n.STRINGS[lang])
+            submitted = i18n.t(lang, "brief_submitted", lead_id=42)
+            self.assertIn("#42", submitted)
+        for rel in ("bot/i18n.py", "bot/config.py"):
+            content = (PROJECT_ROOT / rel).read_text(encoding="utf-8")
+            for forbidden in ("441 26 39", "nagorniy", "Нагорний"):
+                self.assertNotIn(forbidden, content, f"Found {forbidden!r} in {rel}")
 
     def test_normalize_lang(self) -> None:
         self.assertEqual(i18n.normalize_lang(None), i18n.DEFAULT_LANG)
