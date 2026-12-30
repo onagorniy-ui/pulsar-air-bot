@@ -67,12 +67,12 @@ STRINGS: dict[str, dict[str, str]] = {
             "• Усе зі стандарту «Під ключ» + централізоване керування мережею каналів\n\n"
             "<b>📉 Економія до 50%</b>\n"
             "• При бюджеті ~1 000 EUR/канал або порівняно з <i>Veset Nimbus Standard</i> "
-            "(від $999/міс + AWS оплачується окремо) економія сягає <b>до 5 400 EUR/рік</b> на 1 каналі "
+            "(від $999/міс + AWS ~$800–1 100/міс окремо) економія сягає <b>до 5 400 EUR/рік</b> на 1 каналі "
             "або <b>до 16 200 EUR/рік</b> для мережі з 3 каналів.\n"
             "• Для довідки: спрощений <i>Veset FAST</i> (без live-графіки) стартує від $499/міс "
             "(перевірено 30.12.2026).\n\n"
             "<b>➕ Додаткові опції</b>\n"
-            "• <b>Managed Ops (+200 EUR / міс)</b> — виділений інженер і допомога з шаблонами\n"
+            "• <b>Інженерна підтримка (200 EUR / міс)</b> — виділений інженер і допомога з шаблонами\n"
             "• Додаткове робоче місце <b>PulsarHTML — 35 EUR / міс</b>\n"
             "• Гаряче резервування <b>1+1 — за запитом</b>\n\n"
             "<i>Доставка: SRT (primary &amp; backup), RTMP, HLS на OTT-платформи та головні станції. "
@@ -157,7 +157,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_feat_graphics": "🎨 Графіка PulsarHTML",
         "brief_feat_ingest": "📥 MoonIngest + транскодування",
         "brief_feat_redundancy": "🛡 Резервування 1+1",
-        "brief_feat_managed_ops": "👨‍💻 Managed Ops (+200 EUR/міс)",
+        "brief_feat_managed_ops": "👨‍💻 Інженерна підтримка (200 EUR/міс)",
         "brief_feat_scte35": "📢 SCTE-35 / SSAI (Roadmap)",
         "brief_feat_live": "🎥 Live Input (Roadmap)",
         "brief_feat_done": "✅ Готово",
@@ -235,12 +235,12 @@ STRINGS: dict[str, dict[str, str]] = {
             "• Everything in Turnkey + centralized multi-channel management\n\n"
             "<b>📉 Up to 50% Savings</b>\n"
             "• Compared to a 1,000 EUR/channel budget or <i>Veset Nimbus Standard</i> "
-            "(from $999/mo + AWS billed separately) — save <b>up to 5,400 EUR/yr</b> per channel, "
+            "(from $999/mo + AWS ~$800–1,100/mo billed separately) — save <b>up to 5,400 EUR/yr</b> per channel, "
             "or <b>up to 16,200 EUR/yr</b> for a 3-channel network.\n"
             "• Note: simpler <i>Veset FAST</i> (without live graphics) starts from $499/mo "
             "(checked 30.12.2026).\n\n"
             "<b>➕ Add-ons</b>\n"
-            "• <b>Managed Ops (+200 EUR / mo)</b> — dedicated engineer &amp; template assistance\n"
+            "• <b>Engineering Support (200 EUR / mo)</b> — dedicated engineer &amp; template assistance\n"
             "• Extra <b>PulsarHTML seat — 35 EUR / mo</b>\n"
             "• <b>1+1 hot redundancy — on request</b>\n\n"
             "<i>Delivery: SRT (primary &amp; backup), RTMP, HLS to OTT platforms and headends. "
@@ -325,7 +325,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_feat_graphics": "🎨 PulsarHTML Graphics",
         "brief_feat_ingest": "📥 MoonIngest + Transcoding",
         "brief_feat_redundancy": "🛡 1+1 Hot Redundancy",
-        "brief_feat_managed_ops": "👨‍💻 Managed Ops (+200 EUR/mo)",
+        "brief_feat_managed_ops": "👨‍💻 Engineering Support (200 EUR/mo)",
         "brief_feat_scte35": "📢 SCTE-35 / SSAI (Roadmap)",
         "brief_feat_live": "🎥 Live Input (Roadmap)",
         "brief_feat_done": "✅ Done",

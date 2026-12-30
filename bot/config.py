@@ -28,6 +28,7 @@ class BotConfig:
     contact_phone: str
     contact_email: str
     pdf_path: Path
+    pdf_path_en: Path
     db_path: Path
 
 
@@ -141,6 +142,13 @@ def load_config(env_path: Path = ENV_FILE) -> BotConfig:
         else (BASE_DIR / "assets" / "Pulsar_Air_UA.pdf")
     )
 
+    raw_pdf_path_en = os.environ.get("PDF_PATH_EN", "").strip()
+    pdf_path_en = (
+        Path(raw_pdf_path_en).expanduser()
+        if raw_pdf_path_en
+        else (BASE_DIR / "assets" / "Pulsar_Air_EN.pdf")
+    )
+
     raw_db_path = os.environ.get("DB_PATH", "").strip()
     db_path = (
         Path(raw_db_path).expanduser()
@@ -156,6 +164,7 @@ def load_config(env_path: Path = ENV_FILE) -> BotConfig:
         contact_phone=contact_phone,
         contact_email=contact_email,
         pdf_path=pdf_path,
+        pdf_path_en=pdf_path_en,
         db_path=db_path,
     )
 

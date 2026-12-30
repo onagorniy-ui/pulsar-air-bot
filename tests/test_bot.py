@@ -36,6 +36,7 @@ def _make_config(
         contact_phone="+380 50 441 26 39",
         contact_email="o.nagorniy@gmail.com",
         pdf_path=tmp_path / "Pulsar_Air_UA.pdf",
+        pdf_path_en=tmp_path / "Pulsar_Air_EN.pdf",
         db_path=tmp_path / "pulsar_leads.db",
     )
 
@@ -791,6 +792,37 @@ class HandlersBriefFlowTests(unittest.IsolatedAsyncioTestCase):
         leads = self.storage.list_leads(limit=10)
         self.assertEqual(len(leads), 1)
         self.assertEqual(leads[0]["contact_info"], "+380501234567 (John Doe)")
+
+    async def test_bilingual_pdf_selection_and_cache_keys(self) -> None:
+        self.cfg.pdf_path.write_bytes(b"%PDF-1.4 UA")
+        self.cfg.pdf_path_en.write_bytes(b"%PDF-1.4 EN")
+        ctx = _make_context(self.cfg, self.storage)
+
+        upd_uk = _make_update(user_id=8001, chat_id=8001)
+        sent_uk = MagicMock()
+        sent_uk.document = SimpleNamespace(file_id="file_id_ua")
+        upd_uk.effective_message.reply_document = AsyncMock(return_value=sent_uk)
+        await handlers.send_pdf_deck(upd_uk, ctx, "uk")
+        self.assertEqual(upd_uk.effective_message.reply_document.await_args.kwargs["filename"], "Pulsar_Air_UA.pdf")
+        self.assertEqual(ctx.bot_data["pdf_file_id:Pulsar_Air_UA.pdf"], "file_id_ua")
+
+        upd_en = _make_update(user_id=8002, chat_id=8002)
+        sent_en = MagicMock()
+        sent_en.document = SimpleNamespace(file_id="file_id_en")
+        upd_en.effective_message.reply_document = AsyncMock(return_value=sent_en)
+        await handlers.send_pdf_deck(upd_en, ctx, "en")
+        self.assertEqual(upd_en.effective_message.reply_document.await_args.kwargs["filename"], "Pulsar_Air_EN.pdf")
+        self.assertEqual(ctx.bot_data["pdf_file_id:Pulsar_Air_EN.pdf"], "file_id_en")
+
+    async def test_cmd_start_pdf_en_deep_link_sets_english(self) -> None:
+        ctx = _make_context(self.cfg, self.storage)
+        ctx.args = ["pdf_en"]
+        upd = _make_update(user_id=9001, chat_id=9001, text="/start pdf_en")
+        end_state = await handlers.cmd_start(upd, ctx)
+        self.assertEqual(end_state, ConversationHandler.END)
+        self.assertEqual(self.storage.get_user_lang(9001), "en")
+        self.assertEqual(ctx.user_data["lang"], "en")
+        self.assertIn("24/7 playout", upd.effective_message.reply_text.await_args.args[0])
 
 
 if __name__ == "__main__":

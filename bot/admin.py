@@ -295,7 +295,8 @@ async def cmd_server(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         f"🗄 SQLite: <code>{_h(db_path.name)}</code> ({db_size_kb:.1f} KB)",
         f"📥 Лідів у базі: <b>{stats['total_leads']}</b>",
         f"👥 Користувачів: <b>{stats['total_users']}</b>",
-        f"📄 PDF на місці: <b>{'так' if config.pdf_path.is_file() else 'ні'}</b>",
+        f"📄 PDF UA на місці: <b>{'так' if config.pdf_path.is_file() else 'ні'}</b>",
+        f"📄 PDF EN на місці: <b>{'так' if config.pdf_path_en.is_file() else 'ні'}</b>",
     ]
 
     mem = read_linux_meminfo()

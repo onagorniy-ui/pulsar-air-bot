@@ -248,7 +248,7 @@ async def _send_welcome(update: Update, lang: str) -> None:
 
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    """Точка входу /start: показує вибір мови новим користувачам або меню постійним."""
+    """Точка входу /start: підтримує deep-link (pdf_en / pdf), вибір мови або меню."""
     message = update.effective_message
     if message is None:
         return ConversationHandler.END
@@ -256,6 +256,14 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     user_id, username, full_name = _user_meta(update)
     saved_lang = storage.get_user_lang(user_id) if user_id else None
     context.user_data.pop("brief", None)
+
+    args = context.args or []
+    if "pdf_en" in args:
+        if user_id:
+            storage.set_user_lang(user_id, "en", username=username, full_name=full_name)
+        context.user_data["lang"] = "en"
+        await _send_welcome(update, "en")
+        return ConversationHandler.END
 
     if saved_lang in SUPPORTED_LANGS:
         storage.upsert_user(user_id, username=username, full_name=full_name, lang=None)
@@ -302,13 +310,19 @@ async def handle_lang_callback(update: Update, context: ContextTypes.DEFAULT_TYP
 
 
 async def send_pdf_deck(update: Update, context: ContextTypes.DEFAULT_TYPE, lang: str) -> None:
-    """Надсилає PDF-презентацію Pulsar Air з кешуванням Telegram file_id."""
+    """Надсилає PDF-презентацію Pulsar Air (UA або EN) з кешуванням Telegram file_id."""
     message = update.effective_message
     if message is None:
         return
     config, _ = _get_deps(context)
     caption = t(lang, "pdf_caption")
-    cached_file_id = context.bot_data.get("pdf_file_id")
+    pdf_path = (
+        config.pdf_path_en
+        if lang == "en" and config.pdf_path_en.is_file()
+        else config.pdf_path
+    )
+    cache_key = f"pdf_file_id:{pdf_path.name}"
+    cached_file_id = context.bot_data.get(cache_key)
 
     if cached_file_id:
         try:
@@ -319,11 +333,11 @@ async def send_pdf_deck(update: Update, context: ContextTypes.DEFAULT_TYPE, lang
             )
             return
         except TelegramError as exc:
-            logger.warning("Кешований pdf_file_id застарів (%s), завантажую файл повторно.", exc)
-            context.bot_data.pop("pdf_file_id", None)
+            logger.warning("Кешований %s застарів (%s), завантажую файл повторно.", cache_key, exc)
+            context.bot_data.pop(cache_key, None)
 
-    if not config.pdf_path.is_file():
-        logger.warning("PDF-файл не знайдено: %s", config.pdf_path)
+    if not pdf_path.is_file():
+        logger.warning("PDF-файл не знайдено: %s", pdf_path)
         await message.reply_text(
             t(lang, "pdf_missing"),
             parse_mode=ParseMode.HTML,
@@ -331,15 +345,15 @@ async def send_pdf_deck(update: Update, context: ContextTypes.DEFAULT_TYPE, lang
         )
         return
 
-    with config.pdf_path.open("rb") as pdf_file:
+    with pdf_path.open("rb") as pdf_file:
         sent = await message.reply_document(
             document=pdf_file,
-            filename=config.pdf_path.name,
+            filename=pdf_path.name,
             caption=caption,
             reply_markup=build_cta_keyboard(lang),
         )
     if sent.document is not None:
-        context.bot_data["pdf_file_id"] = sent.document.file_id
+        context.bot_data[cache_key] = sent.document.file_id
 
 
 async def handle_menu_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

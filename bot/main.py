@@ -134,11 +134,13 @@ def run_self_check() -> int:
         assert "Тестовий бриф".encode("utf-8") in csv_bytes
     print("  [OK] SQLite WAL + CSV export")
 
-    # 3. PDF asset check
+    # 3. PDF asset checks
     pdf_path = BASE_DIR / "assets" / "Pulsar_Air_UA.pdf"
-    if not pdf_path.is_file() or pdf_path.stat().st_size == 0:
-        raise AssertionError(f"Missing PDF asset: {pdf_path}")
-    print(f"  [OK] PDF asset: {pdf_path.name} ({pdf_path.stat().st_size // 1024} KB)")
+    pdf_path_en = BASE_DIR / "assets" / "Pulsar_Air_EN.pdf"
+    for p in (pdf_path, pdf_path_en):
+        if not p.is_file() or p.stat().st_size == 0:
+            raise AssertionError(f"Missing PDF asset: {p}")
+        print(f"  [OK] PDF asset: {p.name} ({p.stat().st_size // 1024} KB)")
 
     # 4. Application handler registration check (dummy token, no network)
     dummy_cfg = BotConfig(
@@ -149,6 +151,7 @@ def run_self_check() -> int:
         contact_phone="+380000000000",
         contact_email="test@example.com",
         pdf_path=pdf_path,
+        pdf_path_en=pdf_path_en,
         db_path=Path(tempfile.gettempdir()) / "pulsar_selfcheck_unused.db",
     )
     with tempfile.TemporaryDirectory() as tmp:
@@ -177,9 +180,10 @@ def main() -> None:
     application = build_application(config, storage)
 
     logger.info(
-        "Запуск Pulsar Air Bot (db=%s, pdf=%s, group=%s, admins=%s)",
+        "Запуск Pulsar Air Bot (db=%s, pdf_ua=%s, pdf_en=%s, group=%s, admins=%s)",
         config.db_path,
         config.pdf_path.name,
+        config.pdf_path_en.name,
         config.admin_group_chat_id,
         config.admin_user_ids,
     )
