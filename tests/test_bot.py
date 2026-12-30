@@ -220,7 +220,7 @@ class I18nTests(unittest.TestCase):
         }
 
     def test_key_parity_and_non_empty_values(self) -> None:
-        self.assertEqual(set(i18n.SUPPORTED_LANGS), {"uk", "en", "ru"})
+        self.assertEqual(set(i18n.SUPPORTED_LANGS), {"uk", "en"})
         base_keys = set(i18n.STRINGS["uk"].keys())
         for lang in i18n.SUPPORTED_LANGS:
             lang_dict = i18n.STRINGS[lang]
@@ -250,7 +250,12 @@ class I18nTests(unittest.TestCase):
 
     def test_all_button_texts_btn_demo_distinct(self) -> None:
         texts = i18n.all_button_texts("btn_demo")
-        self.assertEqual(len(texts), 3)
+        self.assertEqual(len(texts), 2)
+
+    def test_updated_copy_and_button_labels(self) -> None:
+        self.assertEqual(i18n.t("uk", "btn_pricing"), "💰 Тарифи і економіка")
+        for lang in i18n.SUPPORTED_LANGS:
+            self.assertNotIn("CasparCG", i18n.t(lang, "case_text"))
 
     def test_normalize_lang(self) -> None:
         self.assertEqual(i18n.normalize_lang(None), i18n.DEFAULT_LANG)
@@ -258,7 +263,7 @@ class I18nTests(unittest.TestCase):
         self.assertEqual(i18n.normalize_lang("de"), i18n.DEFAULT_LANG)
         self.assertEqual(i18n.normalize_lang("ua"), "uk")
         self.assertEqual(i18n.normalize_lang("EN_US"), "en")
-        self.assertEqual(i18n.normalize_lang("ru-RU"), "ru")
+        self.assertEqual(i18n.normalize_lang("ru-RU"), i18n.DEFAULT_LANG)
 
 
 class StorageTests(unittest.TestCase):
