@@ -1,0 +1,11 @@
+.env
+.venv/
+venv/
+data/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.db
+*.db-wal
+*.db-shm
+*.log
