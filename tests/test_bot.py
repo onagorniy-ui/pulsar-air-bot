@@ -259,13 +259,18 @@ class I18nTests(unittest.TestCase):
             feat_last_row = handlers.build_features_keyboard(lang, set()).inline_keyboard[-1]
             self.assertEqual(
                 [b.callback_data for b in feat_last_row],
-                [handlers.CB_CANCEL, handlers.CB_FEAT_DONE],
+                [handlers.CB_BACK, handlers.CB_CANCEL, handlers.CB_FEAT_DONE],
             )
             confirm_row = handlers.build_confirm_keyboard(lang).inline_keyboard[0]
             self.assertEqual(
                 [b.callback_data for b in confirm_row],
-                [handlers.CB_CANCEL, handlers.CB_SUBMIT],
+                [handlers.CB_BACK, handlers.CB_CANCEL, handlers.CB_SUBMIT],
             )
+            for forbidden in ("нічне відновлення", "overnight", "Veset FAST", "30.12.2026"):
+                self.assertNotIn(forbidden, i18n.t(lang, "how_it_works_text"))
+                self.assertNotIn(forbidden, i18n.t(lang, "pricing_text"))
+            self.assertIn("Galaxy Solutions", i18n.t(lang, "welcome_text"))
+            self.assertNotIn("brief_task_multi", i18n.STRINGS[lang])
 
     def test_no_personal_contacts_in_code_or_i18n(self) -> None:
         for lang in i18n.SUPPORTED_LANGS:
@@ -826,11 +831,147 @@ class HandlersBriefFlowTests(unittest.IsolatedAsyncioTestCase):
         ctx = _make_context(self.cfg, self.storage)
         ctx.args = ["pdf_en"]
         upd = _make_update(user_id=9001, chat_id=9001, text="/start pdf_en")
-        end_state = await handlers.cmd_start(upd, ctx)
-        self.assertEqual(end_state, ConversationHandler.END)
+        state = await handlers.cmd_start(upd, ctx)
+        self.assertEqual(state, handlers.BRIEF_TASK_TYPE)
         self.assertEqual(self.storage.get_user_lang(9001), "en")
         self.assertEqual(ctx.user_data["lang"], "en")
-        self.assertIn("24/7 playout", upd.effective_message.reply_text.await_args.args[0])
+        self.assertEqual(ctx.user_data["brief"]["source"], "pdf_en")
+
+    async def test_cmd_start_deck_en_sends_pdf(self) -> None:
+        self.cfg.pdf_path_en.write_bytes(b"%PDF-1.4 EN")
+        ctx = _make_context(self.cfg, self.storage)
+        ctx.args = ["deck_en"]
+        upd = _make_update(user_id=9002, chat_id=9002, text="/start deck_en")
+        sent = MagicMock()
+        sent.document = SimpleNamespace(file_id="fid_deck_en")
+        upd.effective_message.reply_document = AsyncMock(return_value=sent)
+        state = await handlers.cmd_start(upd, ctx)
+        self.assertEqual(state, ConversationHandler.END)
+        self.assertEqual(self.storage.get_user_lang(9002), "en")
+        upd.effective_message.reply_document.assert_awaited_once()
+
+    async def test_back_standard_shortcut_tg_contact_and_menu_guard(self) -> None:
+        ctx = _make_context(self.cfg, self.storage)
+        self.storage.set_user_lang(9100, "uk")
+        await handlers.brief_entry(_make_update(user_id=9100, username="tv_ceo", chat_id=9100), ctx)
+        await handlers.brief_handle_task(
+            _make_update(user_id=9100, username="tv_ceo", chat_id=9100, callback_data="brief_task:new_fast"),
+            ctx,
+        )
+        # Back from channels -> task
+        st = await handlers.brief_handle_back_channels(
+            _make_update(user_id=9100, username="tv_ceo", chat_id=9100, callback_data=handlers.CB_BACK),
+            ctx,
+        )
+        self.assertEqual(st, handlers.BRIEF_TASK_TYPE)
+        await handlers.brief_handle_channels(
+            _make_update(user_id=9100, username="tv_ceo", chat_id=9100, callback_data="brief_ch:3_5"),
+            ctx,
+        )
+        # Standard Turnkey shortcut -> desc
+        st = await handlers.brief_handle_features_standard(
+            _make_update(user_id=9100, username="tv_ceo", chat_id=9100, callback_data=handlers.CB_FEAT_STANDARD),
+            ctx,
+        )
+        self.assertEqual(st, handlers.BRIEF_DESC)
+        self.assertEqual(
+            ctx.user_data["brief"]["custom_features_text"],
+            i18n.t("uk", "brief_feat_standard_value"),
+        )
+        # Skip desc -> contact
+        st = await handlers.brief_handle_desc_skip(
+            _make_update(user_id=9100, username="tv_ceo", chat_id=9100, callback_data=handlers.CB_SKIP_DESC),
+            ctx,
+        )
+        self.assertEqual(st, handlers.BRIEF_CONTACT)
+        # 1-tap Telegram @username button
+        tg_btn_text = i18n.t("uk", "brief_use_tg_btn", username="tv_ceo")
+        st = await handlers.brief_handle_contact(
+            _make_update(user_id=9100, username="tv_ceo", chat_id=9100, text=tg_btn_text),
+            ctx,
+        )
+        self.assertEqual(st, handlers.BRIEF_CONFIRM)
+        self.assertEqual(ctx.user_data["brief"]["contact"], "@tv_ceo")
+
+        # Menu-button guard during BRIEF_DESC must escape instead of saving label
+        await handlers.brief_entry(_make_update(user_id=9101, chat_id=9101), ctx)
+        ctx.user_data["brief"]["task_type_key"] = "consult"
+        upd_menu = _make_update(user_id=9101, chat_id=9101, text=i18n.t("uk", "btn_pricing"))
+        escaped_state = await handlers.brief_handle_desc_text(upd_menu, ctx)
+        self.assertEqual(escaped_state, ConversationHandler.END)
+        self.assertNotIn("brief", ctx.user_data)
+
+    async def test_quick_ask_flow_saves_source_and_notifies(self) -> None:
+        ctx = _make_context(self.cfg, self.storage)
+        self.storage.set_user_lang(9200, "en")
+        st = await handlers.quick_ask_entry(
+            _make_update(user_id=9200, username="cto_user", chat_id=9200), ctx
+        )
+        self.assertEqual(st, handlers.ASK_QUESTION)
+        st = await handlers.quick_ask_handle_question(
+            _make_update(user_id=9200, username="cto_user", chat_id=9200, text="Do you support SRT caller?"),
+            ctx,
+        )
+        self.assertEqual(st, handlers.ASK_CONTACT)
+        with patch("bot.handlers.notify_new_lead", new_callable=AsyncMock) as mock_notify:
+            end_st = await handlers.quick_ask_handle_contact(
+                _make_update(user_id=9200, username="cto_user", chat_id=9200, text="cto@example.com"),
+                ctx,
+            )
+        self.assertEqual(end_st, ConversationHandler.END)
+        mock_notify.assert_awaited_once()
+        leads = self.storage.list_leads(limit=5, status="new")
+        self.assertEqual(len(leads), 1)
+        self.assertEqual(leads[0]["source"], "quick_ask")
+        self.assertEqual(leads[0]["task_description"], "Do you support SRT caller?")
+
+    def test_storage_migrates_legacy_db_missing_source_and_admin_high_value(self) -> None:
+        import sqlite3
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy_db = Path(tmp) / "legacy.db"
+            conn = sqlite3.connect(str(legacy_db))
+            conn.execute(
+                """
+                CREATE TABLE leads (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    username TEXT,
+                    full_name TEXT,
+                    lang TEXT NOT NULL,
+                    task_type TEXT NOT NULL,
+                    channels_count TEXT NOT NULL,
+                    features TEXT NOT NULL,
+                    task_description TEXT NOT NULL,
+                    contact_info TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'new',
+                    updated_by TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
+            conn.commit()
+            conn.close()
+
+            migrated = LeadStorage(legacy_db)
+            lead = migrated.create_lead(
+                user_id=1,
+                username="boss",
+                full_name="Boss",
+                lang="uk",
+                task_type="Launch",
+                channels_count="6+",
+                features="All",
+                task_description="Test",
+                contact_info="@boss",
+                source="calc",
+            )
+            self.assertEqual(lead["source"], "calc")
+            card = admin.format_lead_card(lead)
+            self.assertIn("HIGH VALUE", card)
+            self.assertIn("Калькулятор", card)
+            kb = admin.lead_status_keyboard(lead["id"], "new", username="boss")
+            self.assertEqual(kb.inline_keyboard[0][0].url, "https://t.me/boss")
 
 
 if __name__ == "__main__":

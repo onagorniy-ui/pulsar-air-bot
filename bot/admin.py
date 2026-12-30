@@ -28,6 +28,20 @@ STATUS_LABELS = {
 
 STATUS_BUTTON_ORDER = ("in_progress", "demo_scheduled", "closed")
 
+HIGH_VALUE_CHANNELS = {"3–5", "3-5", "6+"}
+SOURCE_LABELS: dict[str, str] = {
+    "pdf_ua": "PDF UA (deep-link)",
+    "pdf_en": "PDF EN (deep-link)",
+    "demo": "Deep-link /demo",
+    "demo_en": "Deep-link /demo_en",
+    "calc": "Калькулятор / Тарифи",
+    "test": "Тестовий потік (Кейс)",
+    "quick_ask": "Швидке питання",
+    "menu": "Меню бота",
+    "deck": "PDF UA",
+    "deck_en": "PDF EN",
+}
+
 
 def _h(value: Any) -> str:
     """Екранує спецсимволи для безпечного HTML-форматування в Telegram."""
@@ -78,25 +92,56 @@ def format_lead_card(lead: dict[str, Any]) -> str:
     if username:
         user_link += f" (@{_h(username)})"
 
+    channels_raw = str(lead.get("channels_count") or "").strip()
+    src = str(lead.get("source") or "").strip()
+
     lines = [
         f"🔔 <b>Новий лід #{lead_id} — Pulsar Air</b>",
-        f"📌 Статус: <b>{_h(status_label(status))}</b>",
-        f"👤 Клієнт: {user_link} [<code>{user_id}</code>]",
-        f"🌐 Мова: <code>{_h(lang)}</code>",
-        f"🎯 Задача: {_h(lead.get('task_type'))}",
-        f"📺 Каналів: {_h(lead.get('channels_count'))}",
-        f"🧩 Потрібно: {_h(lead.get('features'))}",
-        f"📝 Коментар: {_h(lead.get('task_description'))}",
-        f"📞 Контакт: <b>{_h(lead.get('contact_info'))}</b>",
-        f"🕒 Створено: {_h(created_at)}",
     ]
+    if channels_raw in HIGH_VALUE_CHANNELS:
+        lines.append("🔥 <b>HIGH VALUE (3+ канали / 1 650+ EUR/міс)</b>")
+    lines.extend(
+        [
+            f"📌 Статус: <b>{_h(status_label(status))}</b>",
+            f"👤 Клієнт: {user_link} [<code>{user_id}</code>]",
+            f"🌐 Мова: <code>{_h(lang)}</code>",
+        ]
+    )
+    if src:
+        lines.append(f"📍 Джерело: <code>{_h(SOURCE_LABELS.get(src, src))}</code>")
+    lines.extend(
+        [
+            f"🎯 Задача: {_h(lead.get('task_type'))}",
+            f"📺 Каналів: {_h(lead.get('channels_count'))}",
+            f"🧩 Потрібно: {_h(lead.get('features'))}",
+            f"📝 Коментар: {_h(lead.get('task_description'))}",
+            f"📞 Контакт: <b>{_h(lead.get('contact_info'))}</b>",
+            f"🕒 Створено: {_h(created_at)}",
+        ]
+    )
     if updated_by:
         lines.append(f"✍️ Оновив: {_h(updated_by)}")
     return "\n".join(lines)
 
 
-def lead_status_keyboard(lead_id: int, current_status: str) -> InlineKeyboardMarkup:
+def lead_status_keyboard(
+    lead_id: int,
+    current_status: str,
+    username: str = "",
+) -> InlineKeyboardMarkup:
     """Інлайн-клавіатура для швидкої зміни статусу ліда."""
+    rows: list[list[InlineKeyboardButton]] = []
+    clean_user = username.strip().lstrip("@")
+    if clean_user:
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text=f"💬 Написати @{clean_user}",
+                    url=f"https://t.me/{clean_user}",
+                )
+            ]
+        )
+
     buttons: list[InlineKeyboardButton] = []
     for st in STATUS_BUTTON_ORDER:
         label = status_label(st)
@@ -108,7 +153,8 @@ def lead_status_keyboard(lead_id: int, current_status: str) -> InlineKeyboardMar
                 callback_data=f"{CB_LEAD_STATUS_PREFIX}{lead_id}:{st}",
             )
         )
-    return InlineKeyboardMarkup([buttons[:2], buttons[2:]])
+    rows.extend([buttons[:2], buttons[2:]])
+    return InlineKeyboardMarkup(rows)
 
 
 async def notify_new_lead(
@@ -117,13 +163,7 @@ async def notify_new_lead(
     lead: dict[str, Any],
 ) -> int:
     """Надсилає картку нового ліда в адмін-групу або особисто адмінам. Повертає кількість доставок."""
-    targets: list[int] = []
-    if config.admin_group_chat_id is not None:
-        targets.append(config.admin_group_chat_id)
-    elif config.admin_user_ids:
-        targets.extend(config.admin_user_ids)
-
-    if not targets:
+    if config.admin_group_chat_id is None and not config.admin_user_ids:
         logger.warning(
             "Лід #%s збережено в SQLite, але немає отримувачів сповіщень "
             "(задайте ADMIN_GROUP_CHAT_ID або ADMIN_USER_IDS).",
@@ -132,12 +172,17 @@ async def notify_new_lead(
         return 0
 
     text = format_lead_card(lead)
-    markup = lead_status_keyboard(int(lead["id"]), str(lead.get("status") or "new"))
+    markup = lead_status_keyboard(
+        int(lead["id"]),
+        str(lead.get("status") or "new"),
+        username=str(lead.get("username") or ""),
+    )
     sent = 0
-    for chat_id in targets:
+
+    if config.admin_group_chat_id is not None:
         try:
             await context.bot.send_message(
-                chat_id=chat_id,
+                chat_id=config.admin_group_chat_id,
                 text=text,
                 parse_mode=ParseMode.HTML,
                 reply_markup=markup,
@@ -145,7 +190,37 @@ async def notify_new_lead(
             )
             sent += 1
         except TelegramError as exc:
-            logger.error("Не вдалося надіслати лід #%s у чат %s: %s", lead.get("id"), chat_id, exc)
+            logger.error(
+                "Не вдалося надіслати лід #%s у адмін-групу %s: %s",
+                lead.get("id"),
+                config.admin_group_chat_id,
+                exc,
+            )
+
+    if sent == 0 and config.admin_user_ids:
+        if config.admin_group_chat_id is not None:
+            logger.warning(
+                "Fallback сповіщення для ліда #%s: надсилаємо адмінам напряму (%s).",
+                lead.get("id"),
+                config.admin_user_ids,
+            )
+        for chat_id in config.admin_user_ids:
+            try:
+                await context.bot.send_message(
+                    chat_id=chat_id,
+                    text=text,
+                    parse_mode=ParseMode.HTML,
+                    reply_markup=markup,
+                    disable_web_page_preview=True,
+                )
+                sent += 1
+            except TelegramError as exc:
+                logger.error(
+                    "Не вдалося надіслати лід #%s адміну %s: %s",
+                    lead.get("id"),
+                    chat_id,
+                    exc,
+                )
     return sent
 
 
@@ -192,19 +267,43 @@ async def cmd_leads(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
 
     limit = 10
-    if context.args:
+    status_filter: str | None = None
+    for raw_arg in context.args or ():
+        arg = raw_arg.strip()
+        if not arg:
+            continue
         try:
-            limit = max(1, min(50, int(context.args[0])))
+            limit = max(1, min(50, int(arg)))
+            continue
         except ValueError:
-            limit = 10
+            pass
+        if arg in VALID_STATUSES:
+            status_filter = arg
+        else:
+            await message.reply_text(
+                f"⚠️ Невідомий параметр <code>{_h(arg)}</code>. "
+                f"Доступні статуси: <code>{', '.join(VALID_STATUSES)}</code>.",
+                parse_mode=ParseMode.HTML,
+            )
+            return
 
-    leads = storage.list_leads(limit=limit)
+    leads = storage.list_leads(limit=limit, status=status_filter)
     if not leads:
-        await message.reply_text("📭 Заявок поки що немає.")
+        if status_filter is not None:
+            await message.reply_text(
+                f"📭 Заявок зі статусом «{status_label(status_filter)}» поки що немає."
+            )
+        else:
+            await message.reply_text("📭 Заявок поки що немає.")
         return
 
     blocks = [format_lead_card(lead) for lead in leads]
-    full_text = f"📋 <b>Останні {len(leads)} лідів</b>\n\n" + "\n\n────────────\n\n".join(blocks)
+    header = (
+        f"📋 <b>Останні {len(leads)} лідів ({_h(status_label(status_filter))})</b>"
+        if status_filter is not None
+        else f"📋 <b>Останні {len(leads)} лідів</b>"
+    )
+    full_text = f"{header}\n\n" + "\n\n────────────\n\n".join(blocks)
     for chunk in split_message(full_text, max_len=3900):
         await message.reply_text(
             chunk,
@@ -352,7 +451,11 @@ async def handle_lead_status_callback(
         await query.edit_message_text(
             text=format_lead_card(updated),
             parse_mode=ParseMode.HTML,
-            reply_markup=lead_status_keyboard(lead_id, new_status),
+            reply_markup=lead_status_keyboard(
+                lead_id,
+                new_status,
+                username=str(updated.get("username") or ""),
+            ),
             disable_web_page_preview=True,
         )
     except TelegramError as exc:

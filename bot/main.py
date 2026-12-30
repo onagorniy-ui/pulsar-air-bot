@@ -27,10 +27,13 @@ from bot.admin import (
 from bot.config import BASE_DIR, BotConfig, load_config
 from bot.handlers import (
     CB_LANG_PREFIX,
+    CB_SHOW_CASE,
+    CB_SHOW_PDF,
     build_brief_conversation,
-    cmd_start,
     handle_lang_callback,
     handle_menu_message,
+    handle_show_case_callback,
+    handle_show_pdf_callback,
 )
 from bot.i18n import STRINGS, SUPPORTED_LANGS
 from bot.storage import LeadStorage
@@ -64,15 +67,18 @@ def build_application(config: BotConfig, storage: LeadStorage) -> Application:
         )
     )
 
-    # Покроковий бриф має йти ПЕРЕД загальним обробником меню
+    # Покроковий бриф, швидке питання та /start deep-links (має йти ПЕРЕД загальним меню)
     application.add_handler(build_brief_conversation())
 
     # Загальні клієнтські обробники (тільки приватний чат)
     application.add_handler(
-        CommandHandler("start", cmd_start, filters=filters.ChatType.PRIVATE)
+        CallbackQueryHandler(handle_lang_callback, pattern=f"^{CB_LANG_PREFIX}")
     )
     application.add_handler(
-        CallbackQueryHandler(handle_lang_callback, pattern=f"^{CB_LANG_PREFIX}")
+        CallbackQueryHandler(handle_show_pdf_callback, pattern=f"^{CB_SHOW_PDF}$")
+    )
+    application.add_handler(
+        CallbackQueryHandler(handle_show_case_callback, pattern=f"^{CB_SHOW_CASE}$")
     )
     application.add_handler(
         MessageHandler(

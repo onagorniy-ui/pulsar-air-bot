@@ -7,7 +7,7 @@ from typing import Any
 SUPPORTED_LANGS: tuple[str, ...] = ("uk", "en")  # , "ru"
 DEFAULT_LANG: str = "uk"
 
-TASK_TYPE_KEYS: tuple[str, ...] = ("new_fast", "migration", "multi", "consult")
+TASK_TYPE_KEYS: tuple[str, ...] = ("new_fast", "migration", "consult")
 CHANNEL_COUNT_KEYS: tuple[str, ...] = ("1", "2", "3_5", "6_plus")
 FEATURE_KEYS: tuple[str, ...] = (
     "playout",
@@ -29,22 +29,26 @@ STRINGS: dict[str, dict[str, str]] = {
     "uk": {
         # Language & Welcome
         "choose_lang_prompt": (
-            "🌐 Оберіть мову інтерфейсу / Choose your language:"
+            "<b>Pulsar Air</b> (Galaxy Solutions) — керований 24/7 плейаут у дата-центрі від 550 EUR/міс.\n"
+            "Managed 24/7 data-center playout from 550 EUR/mo.\n\n"
+            "🌐 Оберіть мову / Choose your language:"
         ),
         "lang_saved": "✅ Мову збережено: <b>Українська</b>.",
         "welcome_text": (
-            "<b>Pulsar Air</b> — керований мовний комплекс 24/7 у дата-центрі з керуванням у браузері.\n\n"
-            "Рішення для <b>FAST</b> і тематичних телеканалів без купівлі серверів, ліцензій "
-            "та утримання власної інженерної команди:\n"
-            "• <b>від 550 EUR/міс</b> у мережі від 3 каналів (або <b>700 EUR/міс</b> за 1 канал «під ключ»)\n"
-            "• Мовлення 24/7 на <b>GPU серверах</b> з <b>SLA 99.5%</b>\n"
-            "• Ризик-фрі міграція та запуск за <b>2 дні</b> після стартового пакета\n\n"
-            "Оберіть розділ у меню нижче або замовте 20-хвилинне демо."
+            "<b>Pulsar Air</b> від <b>Galaxy Solutions</b> — керований 24/7 playout-комплекс у дата-центрі "
+            "з керуванням із браузера.\n\n"
+            "Запуск і масштабування <b>FAST</b> та тематичних телеканалів без купівлі серверів, "
+            "окремих ліцензій та власної інфраструктурної команди:\n"
+            "• <b>від 550 EUR/міс</b> за канал у мережі 3+ (або <b>700 EUR/міс</b> за 1 канал «під ключ»)\n"
+            "• <b>PulsarHTML 2D/3D-графіка</b> та <b>MoonIngest</b> уже в тарифі\n"
+            "• <b>GPU-сервери (NVIDIA RTX 4000)</b>, <b>SLA 99.5%</b> та безризиковий запуск за <b>2 дні</b> "
+            "без зупинки поточного ефіру\n\n"
+            "Оберіть розділ нижче або замовте 20-хвилинне демо."
         ),
         "menu_hint": "Оберіть потрібний розділ у меню нижче 👇",
         "unknown_text": (
-            "Не розпізнав запит. Скористайтеся кнопками меню нижче або натисніть "
-            "<b>«📅 Замовити демо»</b>, щоб залишити бриф."
+            "Не розпізнав запит. Скористайтеся меню нижче, натисніть <b>«📅 Замовити демо»</b> для прорахунку "
+            "або <b>«💬 Задати питання»</b> для швидкої відповіді."
         ),
         # Main Menu ReplyKeyboard buttons
         "btn_demo": "📅 Замовити демо",
@@ -52,6 +56,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "btn_how": "⚙️ Як це працює",
         "btn_case": "📺 Кейс і міграція",
         "btn_pdf": "📄 PDF-презентація",
+        "btn_ask": "💬 Задати питання",
         "btn_lang": "🌐 Мова / Language",
         # Info sections + PDF + CTA
         "pricing_text": (
@@ -60,70 +65,76 @@ STRINGS: dict[str, dict[str, str]] = {
             "• Playout 24/7, MAM та браузерне планування\n"
             "• MoonIngest і транскодування (NVIDIA NVENC)\n"
             "• <b>1 000 годин</b> сховища контенту\n"
-            "• 1 ліцензія графіки <b>PulsarHTML</b>\n"
+            "• 1 ліцензія 2D/3D-графіки <b>PulsarHTML</b>\n"
             "• Виділена 24/7 GPU-інфраструктура, техпідтримка, <b>SLA 99.5%</b>\n\n"
             "<b>2. Мережа 3+ каналів — від 550 EUR / міс за канал</b>\n"
             "• Усе зі стандарту «Під ключ» + централізоване керування мережею каналів\n\n"
-            "<b>📉 Економія до 50%</b>\n"
-            "• При бюджеті ~1 000 EUR/канал або порівняно з <i>Veset Nimbus Standard</i> "
-            "(від $999/міс + AWS ~$800–1 100/міс окремо) економія сягає <b>до 5 400 EUR/рік</b> на 1 каналі "
-            "або <b>до 16 200 EUR/рік</b> для мережі з 3 каналів.\n"
-            "• Для довідки: спрощений <i>Veset FAST</i> (без live-графіки) стартує від $499/міс "
-            "(перевірено 30.12.2026).\n\n"
+            "<b>📉 Реальна економія (ROI)</b>\n"
+            "• Проти бюджету 1 000 EUR/канал на тарифі мережі 3+ (550 EUR/міс) — економія "
+            "<b>до 5 400 EUR/рік</b> на 1 каналі (<b>до 16 200 EUR/рік</b> для мережі з 3 каналів).\n"
+            "• Проти хмарних стеків на кшталт <i>Veset Nimbus Standard</i> "
+            "(від $999/міс + AWS ~$800–1 100/міс окремо) — економія <b>11 000+ EUR/рік</b> навіть на одному каналі. "
+            "При цьому <b>PulsarHTML 2D/3D-графіка</b> та <b>MoonIngest</b> уже в тарифі — на відміну від "
+            "урізаних FAST-конструкторів.\n\n"
             "<b>➕ Додаткові опції</b>\n"
-            "• <b>Інженерна підтримка (200 EUR / міс)</b> — виділений інженер і допомога з шаблонами\n"
+            "• <b>Інженерна підтримка (200 EUR / міс)</b> — виділений інженер та допомога із шаблонами\n"
             "• Додаткове робоче місце <b>PulsarHTML — 35 EUR / міс</b>\n"
             "• Гаряче резервування <b>1+1 — за запитом</b>\n\n"
             "<i>Доставка: SRT (primary &amp; backup), RTMP, HLS на OTT-платформи та головні станції. "
-            "Функції CDN не входять у тариф.</i>"
+            "Функції CDN не входять у тариф.</i>\n\n"
+            "Отримайте точний прорахунок під вашу кількість каналів за 1 хвилину 👇"
         ),
         "how_it_works_text": (
             "<b>⚙️ Як працює Pulsar Air (4 кроки в браузері)</b>\n\n"
             "<b>1. Завантаження + MoonIngest</b>\n"
-            "• Завантаження через <b>SFTP</b> або <b>Watch Folder</b>\n"
-            "• Автоматична перевірка формату, роздільності, FPS, кодека, аудіодоріжок і мов\n"
-            "• Транскодування <b>NVIDIA NVENC</b> (напр. FullHD 1080p25) та пакетний аналіз гучності — "
-            "уже включено в тариф\n\n"
-            "<b>2. Планування ефіру</b>\n"
-            "• Розмітка <b>Mark In/Out</b> і створення субкліпів без перекодування\n"
-            "• Тижневий календар із мініатюрами та контролем порожніх слотів\n"
-            "• Експорт EPG у форматах <b>XMLTV</b> і <b>CSV</b>\n\n"
+            "SFTP або Watch Folder: автоперевірка кодеків і аудіо, пакетна гучність та "
+            "<b>NVIDIA NVENC</b>-транскодування (Full HD, напр. 1080p25/50/60) — уже в тарифі.\n\n"
+            "<b>2. Планування ефіру без помилок</b>\n"
+            "<b>Mark In/Out</b> і субкліпи без перекодування, тижневий календар із контролем прогалин та "
+            "експорт EPG (<b>XMLTV / CSV</b>).\n\n"
             "<b>3. 2D/3D-графіка PulsarHTML</b>\n"
-            "• WebGL, таймлайн і криві Безьє для ефірної графіки\n"
-            "• Промо за розкладом (автопідтягування назви, часу, вікового рейтингу)\n"
-            "• Захищені редаговані поля — оператори не зламають верстку\n\n"
+            "WebGL і автопромо за розкладом із захищеними полями — оператори оновлюють тексти без ризику "
+            "зламати верстку.\n\n"
             "<b>4. Playout 24/7</b>\n"
-            "• Безпечний перехід <b>Cue → Take</b> лише після статусу <b>READY</b>\n"
-            "• Наскрізні шари логотипа та фону між переходами\n"
-            "• Ролі доступу: редактор / оператор / адміністратор; виходи SRT, RTMP, HLS\n\n"
-            "<b>🖥 Інфраструктура та відповідальність</b>\n"
-            "• Виділений сервер з <b>NVIDIA RTX 4000</b>, ізольована VM, моніторинг 24/7, "
-            "нічне відновлення інфраструктурних інцидентів, <b>SLA 99.5%</b>.\n"
-            "• <i>Клієнт:</i> розклад, керування ефіром, бібліотека контенту. "
-            "<i>Ми:</i> ДЦ-інфраструктура, моніторинг 24/7, відновлення після збоїв, підтримка та розвиток платформи.\n\n"
+            "Безпечний перехід <b>Cue → Take</b> лише після статусу <b>READY</b>, наскрізні логотипи, "
+            "ролі доступу та виходи SRT, RTMP, HLS.\n\n"
+            "<b>🖥 Інфраструктура та SLA 99.5%</b>\n"
+            "Виділений сервер <b>NVIDIA RTX 4000</b>, ізольована VM, моніторинг і цілодобове реагування та "
+            "відновлення 24/7. Ви керуєте контентом і сіткою — усе ДЦ-обслуговування на нас.\n\n"
             "<b>🗺 Дорожня карта</b>\n"
-            "• <b>Зараз доступно:</b> 24/7 VOD-канали\n"
-            "• <b>Наступний реліз:</b> <b>SCTE-35</b> та автоматизація реклами SSAI\n"
-            "• <b>Далі:</b> <b>Live Input</b> (перемикання на студійні/подієві трансляції)"
+            "• <b>Зараз:</b> 24/7 VOD-канали\n"
+            "• <b>Наступний реліз:</b> <b>SCTE-35</b> / SSAI\n"
+            "• <b>Далі:</b> <b>Live Input</b> (студійні/подієві трансляції)"
         ),
         "case_text": (
-            "<b>📺 Кейс (NDA) та безризикова міграція</b>\n\n"
-            "<b>Бойовий кейс під NDA:</b>\n"
+            "<b>📺 Кейс і безризикова міграція</b>\n\n"
+            "<b>Продакшн-кейс (NDA):</b>\n"
             "• <b>5 Full HD каналів 24/7 на 1 GPU-сервері</b>\n"
-            "• Індивідуальний розклад, графіка та логотипи для кожного каналу\n"
-            "• Доставка по <b>SRT</b>, компактна команда операторів, керування з одного вікна\n\n"
-            "<b>🔄 Міграція без ризику — запуск за 2 дні</b>\n"
-            "1. Перевіряємо ваші тестові файли та вимоги до потоку\n"
-            "2. Отримуємо стартовий пакет контенту по SFTP\n"
-            "3. Піднімаємо паралельний тестовий потік і перевіряємо його разом\n"
-            "4. Перемикаємо дистрибуцію на Pulsar Air\n\n"
-            "<i>Ваше поточне мовлення продовжує працювати, доки новий потік не буде повністю перевірено.</i>"
+            "• Окрема сітка, 2D/3D-графіка та логотипи для кожного каналу\n"
+            "• Доставка по <b>SRT</b>\n"
+            "• <b>Результат:</b> компактна зміна операторів веде всі канали з одного вікна — "
+            "без окремого інфраструктурного інженера на кожен канал\n\n"
+            "<b>🔄 Міграція з zero downtime — запуск за 2 дні</b>\n"
+            "1. Перевіряємо ваші тестові файли та параметри потоку\n"
+            "2. Приймаємо стартовий пакет контенту через SFTP\n"
+            "3. Піднімаємо паралельний тестовий потік і тестуємо разом із вами\n"
+            "4. Перемикаємо дистрибуцію на Pulsar Air без зупинки мовлення\n\n"
+            "<i>Ваш поточний ефір працює безперервно, доки новий потік не пройде повну перевірку.</i>"
         ),
         "cta_book_demo": "📅 Замовити 20-хв демо",
-        "pdf_caption": "📄 Презентація Pulsar Air — архітектура, тарифи, кейс і план міграції.",
+        "cta_calc_pricing": "🧮 Прорахунок під мої канали",
+        "cta_request_test": "🧪 Тестовий потік на наших файлах",
+        "cta_quick_ask": "💬 Задати питання",
+        "cta_get_pdf": "📄 Отримати PDF-презентацію",
+        "cta_show_case": "📺 План міграції за 2 дні",
+        "pdf_caption": (
+            "📄 <b>Презентація Pulsar Air (Galaxy Solutions)</b> — економіка та ROI, архітектура, "
+            "продакшн-кейс і план запуску за 2 дні.\n\n"
+            "Готові обговорити ваші канали? Оберіть дію нижче 👇"
+        ),
         "pdf_missing": (
-            "📄 PDF-презентація тимчасово оновлюється. Залиште заявку на демо "
-            "прямо в боті, і ми надішлемо актуальний файл."
+            "📄 PDF-презентація тимчасово оновлюється. Залиште заявку на демо прямо в боті — "
+            "і ми надішлемо актуальний файл та прорахунок під ваші канали."
         ),
         # Lead Brief (6 steps)
         "brief_intro": (
@@ -133,7 +144,6 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_step1_task": "<b>Крок 1/6.</b> Яке завдання зараз у пріоритеті?",
         "brief_task_new_fast": "🚀 Запуск нового FAST/ТВ-каналу",
         "brief_task_migration": "🔄 Міграція поточного каналу",
-        "brief_task_multi": "📡 Мережа з кількох каналів (3+)",
         "brief_task_consult": "💬 Консультація та прорахунок",
         "brief_step2_channels": "<b>Крок 2/6.</b> Скільки каналів плануєте запускати або переносити?",
         "brief_ch_1": "1",
@@ -141,34 +151,40 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_ch_3_5": "3–5",
         "brief_ch_6_plus": "6+",
         "brief_step3_features": (
-            "<b>Крок 3/6.</b> Які опції вам важливі? (Оберіть одну або кілька, потім натисніть «Готово»)"
+            "<b>Крок 3/6.</b> Що найважливіше показати на демо?\n"
+            "<i>Плейаут, MoonIngest і PulsarHTML уже входять у тариф. Оберіть потрібне або натисніть "
+            "«Стандарт «Під ключ»».</i>"
         ),
         "brief_feat_playout": "📺 Плейаут (ядро та ефірна сітка)",
-        "brief_feat_graphics": "🎨 Графіка PulsarHTML",
+        "brief_feat_graphics": "🎨 Графіка PulsarHTML (2D/3D)",
         "brief_feat_ingest": "📥 MoonIngest + транскодування",
-        "brief_feat_redundancy": "🛡 Резервування 1+1",
+        "brief_feat_redundancy": "🛡 Гаряче резервування 1+1",
         "brief_feat_managed_ops": "👨‍💻 Інженерна підтримка (200 EUR/міс)",
         "brief_feat_scte35": "📢 SCTE-35 / SSAI (Roadmap)",
         "brief_feat_live": "🎥 Live Input (Roadmap)",
         "brief_feat_done": "✅ Готово",
         "brief_feat_none": "Не вказано",
+        "brief_feat_standard_btn": "⚡ Стандарт «Під ключ» (далі ➡️)",
+        "brief_feat_standard_value": "Стандарт «Під ключ» (плейаут + MoonIngest + PulsarHTML)",
+        "brief_back_btn": "⬅️ Назад",
         "brief_step4_desc": (
-            "<b>Крок 4/6.</b> Коротко опишіть поточний сетап, формати або побажання "
+            "<b>Крок 4/6.</b> Коротко опишіть поточний сетап, формати або запитання "
             "(надішліть текстом або натисніть «Пропустити»)."
         ),
         "brief_skip_desc": "⏭ Пропустити",
         "brief_desc_skipped": "Пропущено",
         "brief_step5_contact": (
-            "<b>Крок 5/6.</b> Залиште контакт для зв'язку (телефон, Telegram @username або email), "
-            "або скористайтеся кнопкою нижче, щоб поділитися номером."
+            "<b>Крок 5/6.</b> Як із вами зв’язатися? Натисніть кнопку Telegram нижче (якщо доступна), "
+            "поділіться номером або введіть телефон, @username чи email (відповімо протягом 1 робочого дня):"
         ),
+        "brief_use_tg_btn": "💬 Зв’язатися в Telegram (@{username})",
         "brief_share_phone_btn": "📱 Поділитися номером",
         "brief_contact_empty": "Будь ласка, вкажіть коректний контакт (номер, @username або email).",
         "brief_step6_confirm": (
             "<b>Крок 6/6. Перевірте заявку перед відправкою:</b>\n\n"
             "• <b>Завдання:</b> {task_type}\n"
             "• <b>Кількість каналів:</b> {channels}\n"
-            "• <b>Опції:</b> {features}\n"
+            "• <b>Пріоритет на демо:</b> {features}\n"
             "• <b>Коментар:</b> {description}\n"
             "• <b>Контакт:</b> {contact}\n\n"
             "Надсилаємо заявку?"
@@ -179,29 +195,47 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_submitted": (
             "✅ <b>Заявку #{lead_id} прийнято!</b>\n\n"
             "Команда <b>Pulsar Air (Galaxy Solutions)</b> уже отримала ваш бриф і "
-            "зв'яжеться з вами найближчим часом, щоб узгодити 20-хвилинне демо."
+            "зв’яжеться з вами протягом 1 робочого дня (зазвичай за 1–2 години), щоб узгодити 20-хвилинне демо."
         ),
         "brief_expect_button": "Будь ласка, оберіть варіант за допомогою кнопок вище або скасуйте бриф.",
+        # Quick Ask (2 steps)
+        "ask_step1_prompt": (
+            "<b>💬 Швидке питання команді Pulsar Air</b>\n\n"
+            "Напишіть ваше запитання (технічні вимоги, формати, тестовий потік чи ціна) одним повідомленням:"
+        ),
+        "ask_step2_contact": (
+            "<b>Крок 2/2.</b> Куди відповісти? Оберіть Telegram, поділіться номером або введіть email/телефон "
+            "(відповімо протягом 1 робочого дня):"
+        ),
+        "ask_task_label": "💬 Швидке питання",
+        "ask_submitted": (
+            "✅ <b>Питання #{lead_id} отримано!</b>\n\n"
+            "Команда <b>Pulsar Air (Galaxy Solutions)</b> відповість вам протягом 1 робочого дня."
+        ),
     },
     "en": {
         # Language & Welcome
         "choose_lang_prompt": (
-            "🌐 Оберіть мову інтерфейсу / Choose your language:"
+            "<b>Pulsar Air</b> (Galaxy Solutions) — керований 24/7 плейаут у дата-центрі від 550 EUR/міс.\n"
+            "Managed 24/7 data-center playout from 550 EUR/mo.\n\n"
+            "🌐 Оберіть мову / Choose your language:"
         ),
         "lang_saved": "✅ Language saved: <b>English</b>.",
         "welcome_text": (
-            "<b>Pulsar Air</b> — managed 24/7 playout in a data center controlled from your browser.\n\n"
-            "Built for <b>FAST</b> and thematic TV channels with no server purchases, upfront licenses, "
-            "or in-house infrastructure ops:\n"
+            "<b>Pulsar Air</b> by <b>Galaxy Solutions</b> — managed 24/7 playout in a data center "
+            "controlled from your browser.\n\n"
+            "Launch and scale <b>FAST</b> and thematic TV channels with zero server CapEx, "
+            "upfront software licenses, or in-house infra ops:\n"
             "• <b>from 550 EUR/mo</b> per channel for 3+ channel networks (or <b>700 EUR/mo</b> for 1 turnkey channel)\n"
-            "• 24/7 playout on <b>GPU servers</b> with <b>99.5% SLA</b>\n"
-            "• Risk-free migration &amp; launch in <b>2 days</b> after receiving the starter pack\n\n"
+            "• <b>PulsarHTML 2D/3D graphics</b> &amp; <b>MoonIngest</b> already included\n"
+            "• <b>GPU servers (NVIDIA RTX 4000)</b>, <b>99.5% SLA</b> &amp; risk-free launch in <b>2 days</b> "
+            "with zero downtime\n\n"
             "Choose a section below or book a 20-minute live demo."
         ),
         "menu_hint": "Choose a section from the menu below 👇",
         "unknown_text": (
-            "I didn't recognize that message. Please use the menu buttons below or tap "
-            "<b>«📅 Book a Demo»</b> to submit a brief."
+            "I didn't recognize that message. Please use the menu below, tap <b>«📅 Book a Demo»</b> for an estimate, "
+            "or <b>«💬 Ask a Question»</b> for a quick reply."
         ),
         # Main Menu ReplyKeyboard buttons
         "btn_demo": "📅 Book a Demo",
@@ -209,6 +243,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "btn_how": "⚙️ How It Works",
         "btn_case": "📺 Case & Migration",
         "btn_pdf": "📄 PDF Deck",
+        "btn_ask": "💬 Ask a Question",
         "btn_lang": "🌐 Language / Мова",
         # Info sections + PDF + CTA
         "pricing_text": (
@@ -217,70 +252,76 @@ STRINGS: dict[str, dict[str, str]] = {
             "• 24/7 Playout, MAM &amp; browser scheduling\n"
             "• MoonIngest &amp; transcoding (NVIDIA NVENC)\n"
             "• <b>1,000 hours</b> of content storage\n"
-            "• 1 <b>PulsarHTML</b> graphics license\n"
+            "• 1 <b>PulsarHTML</b> 2D/3D graphics license\n"
             "• 24/7 dedicated GPU infrastructure, tech support, <b>99.5% SLA</b>\n\n"
             "<b>2. Network of 3+ channels — from 550 EUR / mo per channel</b>\n"
             "• Everything in Turnkey + centralized multi-channel management\n\n"
-            "<b>📉 Up to 50% Savings</b>\n"
-            "• Compared to a 1,000 EUR/channel budget or <i>Veset Nimbus Standard</i> "
-            "(from $999/mo + AWS ~$800–1,100/mo billed separately) — save <b>up to 5,400 EUR/yr</b> per channel, "
-            "or <b>up to 16,200 EUR/yr</b> for a 3-channel network.\n"
-            "• Note: simpler <i>Veset FAST</i> (without live graphics) starts from $499/mo "
-            "(checked 30.12.2026).\n\n"
+            "<b>📉 Proven ROI &amp; Savings</b>\n"
+            "• Against a 1,000 EUR/channel budget on the 3+ channel network tier (550 EUR/mo) — save "
+            "<b>up to 5,400 EUR/yr</b> per channel (<b>up to 16,200 EUR/yr</b> for a 3-channel network).\n"
+            "• Against cloud setups like <i>Veset Nimbus Standard</i> "
+            "(from $999/mo + AWS ~$800–1,100/mo billed separately) — save <b>11,000+ EUR/yr</b> even on a single channel, "
+            "with <b>PulsarHTML 2D/3D graphics</b> &amp; <b>MoonIngest</b> already included "
+            "(unlike stripped-down FAST builders).\n\n"
             "<b>➕ Add-ons</b>\n"
             "• <b>Engineering Support (200 EUR / mo)</b> — dedicated engineer &amp; template assistance\n"
             "• Extra <b>PulsarHTML seat — 35 EUR / mo</b>\n"
             "• <b>1+1 hot redundancy — on request</b>\n\n"
             "<i>Delivery: SRT (primary &amp; backup), RTMP, HLS to OTT platforms and headends. "
-            "CDN functions are not included.</i>"
+            "CDN functions are not included.</i>\n\n"
+            "Get an exact estimate for your channel count in 1 minute 👇"
         ),
         "how_it_works_text": (
             "<b>⚙️ How Pulsar Air Works (4 Browser Steps)</b>\n\n"
             "<b>1. Upload + MoonIngest</b>\n"
-            "• Upload via <b>SFTP</b> or <b>Watch Folder</b>\n"
-            "• Automated check of format, resolution, FPS, codec, audio tracks &amp; languages\n"
-            "• <b>NVIDIA NVENC</b> transcoding (e.g. FullHD 1080p25) &amp; batch loudness analysis — "
-            "included in your plan\n\n"
-            "<b>2. Browser Scheduling</b>\n"
-            "• <b>Mark In/Out</b> &amp; sub-clips without re-encoding\n"
-            "• Weekly calendar with thumbnails &amp; schedule gap visibility\n"
-            "• <b>XMLTV / CSV</b> EPG export\n\n"
+            "SFTP or Watch Folder: automated codec &amp; audio QA, batch loudness, and "
+            "<b>NVIDIA NVENC</b> transcoding (Full HD (e.g. 1080p25/50/60)) — included in your plan.\n\n"
+            "<b>2. Error-Free Scheduling</b>\n"
+            "Frame-accurate <b>Mark In/Out</b> without re-encoding, weekly calendar with gap alerts, and "
+            "<b>XMLTV / CSV</b> EPG export.\n\n"
             "<b>3. 2D/3D Graphics (PulsarHTML)</b>\n"
-            "• WebGL, timeline &amp; Bézier curves\n"
-            "• Schedule-driven promos pulling title, air time &amp; rating automatically\n"
-            "• Safe editable fields so operators cannot break layouts\n\n"
+            "WebGL &amp; schedule-driven promos with locked layouts — operators update copy safely without "
+            "breaking design.\n\n"
             "<b>4. 24/7 Playout</b>\n"
-            "• Safe <b>Cue → Take</b> transition only after <b>READY</b> status\n"
-            "• Persistent logo &amp; background layers across transitions\n"
-            "• Editor / operator / admin roles; SRT, RTMP &amp; HLS outputs\n\n"
-            "<b>🖥 Infrastructure &amp; Ownership</b>\n"
-            "• Dedicated <b>NVIDIA RTX 4000</b> GPU server, isolated VM, 24/7 monitoring, "
-            "overnight infrastructure incident recovery, <b>99.5% SLA</b>.\n"
-            "• <i>Client:</i> schedule, playout control, content library. "
-            "<i>We handle:</i> DC infrastructure, 24/7 monitoring, incident recovery, support &amp; platform dev.\n\n"
+            "Safe <b>Cue → Take</b> transitions only on <b>READY</b> status, persistent logo layers, "
+            "role access, and SRT, RTMP, HLS outputs.\n\n"
+            "<b>🖥 Infrastructure &amp; 99.5% SLA</b>\n"
+            "Dedicated <b>NVIDIA RTX 4000</b> server, isolated VM, 24/7 monitoring, and round-the-clock "
+            "24/7 incident recovery. You run schedules &amp; content — we run the data center.\n\n"
             "<b>🗺 Roadmap</b>\n"
-            "• <b>Available now:</b> 24/7 VOD channels\n"
-            "• <b>Next release:</b> <b>SCTE-35</b> &amp; SSAI ad automation\n"
-            "• <b>Later:</b> <b>Live Input</b> (studio/event live switching)"
+            "• <b>Now:</b> 24/7 VOD channels\n"
+            "• <b>Next:</b> <b>SCTE-35</b> / SSAI\n"
+            "• <b>Later:</b> <b>Live Input</b> (studio/event switching)"
         ),
         "case_text": (
-            "<b>📺 Case Study (NDA) &amp; Risk-Free Migration</b>\n\n"
+            "<b>📺 Case Study &amp; Risk-Free Migration</b>\n\n"
             "<b>Production NDA Case:</b>\n"
             "• <b>5 Full HD channels 24/7 on 1 GPU server</b>\n"
-            "• Individual schedule, graphics &amp; logos per channel\n"
-            "• <b>SRT</b> delivery, small operator team, managed from a single window\n\n"
-            "<b>🔄 Risk-Free Migration — Launch in 2 Days</b>\n"
-            "1. Sample file validation\n"
-            "2. SFTP starter pack upload\n"
-            "3. Parallel test stream verification\n"
-            "4. Distribution switchover\n\n"
-            "<i>Your existing broadcast keeps running until the new stream is fully verified.</i>"
+            "• Individual schedule, 2D/3D graphics &amp; logos per channel\n"
+            "• <b>SRT</b> delivery\n"
+            "• <b>Business result:</b> a compact operator shift runs all channels from one window — "
+            "no separate infra engineer per channel\n\n"
+            "<b>🔄 Zero-Downtime Migration — Launch in 2 Days</b>\n"
+            "1. We validate your sample files and stream specs\n"
+            "2. We ingest your starter content pack via SFTP\n"
+            "3. We spin up a parallel test stream and verify it together\n"
+            "4. We switch distribution over to Pulsar Air with zero downtime\n\n"
+            "<i>Your current broadcast keeps running uninterrupted until the new stream is fully signed off.</i>"
         ),
         "cta_book_demo": "📅 Book a 20-min Demo",
-        "pdf_caption": "📄 Pulsar Air Presentation — architecture, pricing, case study &amp; migration plan.",
+        "cta_calc_pricing": "🧮 Estimate for My Channels",
+        "cta_request_test": "🧪 Request Parallel Test Stream",
+        "cta_quick_ask": "💬 Ask a Quick Question",
+        "cta_get_pdf": "📄 Get PDF Deck",
+        "cta_show_case": "📺 2-Day Migration Plan",
+        "pdf_caption": (
+            "📄 <b>Pulsar Air Deck (Galaxy Solutions)</b> — pricing &amp; ROI, architecture, "
+            "production case study, and 2-day launch plan.\n\n"
+            "Ready to discuss your channels? Pick an action below 👇"
+        ),
         "pdf_missing": (
-            "📄 The PDF deck is currently being updated. Submit a demo request "
-            "right here in the bot, and we will send you the latest deck."
+            "📄 The PDF deck is currently being updated. Book a demo right here in the bot, "
+            "and we will send you the latest deck along with a tailored estimate."
         ),
         # Lead Brief (6 steps)
         "brief_intro": (
@@ -290,18 +331,19 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_step1_task": "<b>Step 1/6.</b> What is your primary goal?",
         "brief_task_new_fast": "🚀 Launch a new FAST / TV channel",
         "brief_task_migration": "🔄 Migrate an existing channel",
-        "brief_task_multi": "📡 Multi-channel network (3+)",
         "brief_task_consult": "💬 Consultation & cost estimate",
-        "brief_step2_channels": "<b>Step 2/6.</b> How many channels are you planning?",
+        "brief_step2_channels": "<b>Step 2/6.</b> How many channels are you planning to launch or migrate?",
         "brief_ch_1": "1",
         "brief_ch_2": "2",
         "brief_ch_3_5": "3–5",
         "brief_ch_6_plus": "6+",
         "brief_step3_features": (
-            "<b>Step 3/6.</b> Which capabilities matter to you? (Toggle one or more, then tap «Done»)"
+            "<b>Step 3/6.</b> What should we focus on during the demo?\n"
+            "<i>Core playout, MoonIngest &amp; PulsarHTML are already included. Toggle items or tap "
+            "«Standard Turnkey».</i>"
         ),
         "brief_feat_playout": "📺 Playout (Core & Broadcast Schedule)",
-        "brief_feat_graphics": "🎨 PulsarHTML Graphics",
+        "brief_feat_graphics": "🎨 PulsarHTML Graphics (2D/3D)",
         "brief_feat_ingest": "📥 MoonIngest + Transcoding",
         "brief_feat_redundancy": "🛡 1+1 Hot Redundancy",
         "brief_feat_managed_ops": "👨‍💻 Engineering Support (200 EUR/mo)",
@@ -309,6 +351,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_feat_live": "🎥 Live Input (Roadmap)",
         "brief_feat_done": "✅ Done",
         "brief_feat_none": "None selected",
+        "brief_feat_standard_btn": "⚡ Standard Turnkey (Next ➡️)",
+        "brief_feat_standard_value": "Standard Turnkey (Playout + MoonIngest + PulsarHTML)",
+        "brief_back_btn": "⬅️ Back",
         "brief_step4_desc": (
             "<b>Step 4/6.</b> Briefly describe your current setup, formats, or questions "
             "(send a message or tap «Skip»)."
@@ -316,16 +361,17 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_skip_desc": "⏭ Skip",
         "brief_desc_skipped": "Skipped",
         "brief_step5_contact": (
-            "<b>Step 5/6.</b> Share your contact details (phone, Telegram @username, or email), "
-            "or tap the button below to share your phone number."
+            "<b>Step 5/6.</b> How should we reach you? Tap the 1-tap Telegram button below (if available), "
+            "share your phone, or type your phone, @username, or email (we reply within 1 business day):"
         ),
+        "brief_use_tg_btn": "💬 Contact me on Telegram (@{username})",
         "brief_share_phone_btn": "📱 Share Phone Number",
         "brief_contact_empty": "Please enter a valid contact (phone number, @username, or email).",
         "brief_step6_confirm": (
             "<b>Step 6/6. Please review your brief before submitting:</b>\n\n"
             "• <b>Goal:</b> {task_type}\n"
             "• <b>Channels:</b> {channels}\n"
-            "• <b>Options:</b> {features}\n"
+            "• <b>Demo focus:</b> {features}\n"
             "• <b>Notes:</b> {description}\n"
             "• <b>Contact:</b> {contact}\n\n"
             "Submit this request?"
@@ -336,9 +382,23 @@ STRINGS: dict[str, dict[str, str]] = {
         "brief_submitted": (
             "✅ <b>Request #{lead_id} received!</b>\n\n"
             "The <b>Pulsar Air (Galaxy Solutions)</b> team has received your brief and "
-            "will reach out shortly to schedule your 20-minute live demo."
+            "will reach out within 1 business day (usually 1–2 hours) to schedule your 20-minute live demo."
         ),
         "brief_expect_button": "Please select an option using the buttons above or cancel the brief.",
+        # Quick Ask (2 steps)
+        "ask_step1_prompt": (
+            "<b>💬 Quick Question for the Pulsar Air Team</b>\n\n"
+            "Send your question (tech specs, formats, test stream, or pricing) in one message:"
+        ),
+        "ask_step2_contact": (
+            "<b>Step 2/2.</b> Where should we reply? Choose Telegram, share your phone number, or enter "
+            "your email/phone (we reply within 1 business day):"
+        ),
+        "ask_task_label": "💬 Quick Question",
+        "ask_submitted": (
+            "✅ <b>Question #{lead_id} received!</b>\n\n"
+            "The <b>Pulsar Air (Galaxy Solutions)</b> team will reply to you within 1 business day."
+        ),
     },
     # Russian locale is temporarily disabled (kept commented for future re-enable).
     # "ru": {

@@ -19,6 +19,7 @@ CSV_COLUMNS = (
     "username",
     "full_name",
     "lang",
+    "source",
     "task_type",
     "channels_count",
     "features",
@@ -70,6 +71,7 @@ class LeadStorage:
                         username TEXT,
                         full_name TEXT,
                         lang TEXT NOT NULL,
+                        source TEXT NOT NULL DEFAULT '',
                         task_type TEXT NOT NULL,
                         channels_count TEXT NOT NULL,
                         features TEXT NOT NULL,
@@ -82,6 +84,14 @@ class LeadStorage:
                     )
                     """
                 )
+                cols = {
+                    row["name"]
+                    for row in conn.execute("PRAGMA table_info(leads)").fetchall()
+                }
+                if "source" not in cols:
+                    conn.execute(
+                        "ALTER TABLE leads ADD COLUMN source TEXT NOT NULL DEFAULT ''"
+                    )
 
     def get_user_lang(self, user_id: int) -> str | None:
         """Повертає мову користувача або None, якщо запис відсутній."""
@@ -159,6 +169,7 @@ class LeadStorage:
         features: str,
         task_description: str,
         contact_info: str,
+        source: str = "",
     ) -> dict[str, Any]:
         """Створює новий лід зі статусом 'new' і повертає повний словник запису."""
         now = _utc_now()
@@ -171,6 +182,7 @@ class LeadStorage:
                         username,
                         full_name,
                         lang,
+                        source,
                         task_type,
                         channels_count,
                         features,
@@ -181,13 +193,14 @@ class LeadStorage:
                         created_at,
                         updated_at
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', NULL, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', NULL, ?, ?)
                     """,
                     (
                         user_id,
                         username,
                         full_name,
                         lang,
+                        source,
                         task_type,
                         channels_count,
                         features,
@@ -213,14 +226,28 @@ class LeadStorage:
             ).fetchone()
         return dict(row) if row is not None else None
 
-    def list_leads(self, limit: int = 10) -> list[dict[str, Any]]:
+    def list_leads(
+        self,
+        limit: int = 10,
+        status: str | None = None,
+    ) -> list[dict[str, Any]]:
         """Повертає останні ліди (від новіших до старіших), limit у межах 1..100."""
+        if status is not None and status not in VALID_STATUSES:
+            raise ValueError(
+                f"Некоректний статус {status!r}. Дозволені: {', '.join(VALID_STATUSES)}"
+            )
         clamped = max(1, min(100, int(limit)))
         with closing(self._connect()) as conn:
-            rows = conn.execute(
-                "SELECT * FROM leads ORDER BY id DESC LIMIT ?",
-                (clamped,),
-            ).fetchall()
+            if status is not None:
+                rows = conn.execute(
+                    "SELECT * FROM leads WHERE status = ? ORDER BY id DESC LIMIT ?",
+                    (status, clamped),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM leads ORDER BY id DESC LIMIT ?",
+                    (clamped,),
+                ).fetchall()
         return [dict(row) for row in rows]
 
     def update_lead_status(
