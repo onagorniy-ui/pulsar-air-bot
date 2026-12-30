@@ -26,6 +26,7 @@
 На своєму комп'ютері (де налаштований `gcloud CLI`) виконайте з кореня проєкту:
 
 ```bash
+cd ~/pulsar-air-bot
 bash deploy/provision_gcp_vm.sh
 ```
 
@@ -50,7 +51,7 @@ PROJECT_ID=my-project ZONE=us-central1-a VM_NAME=pulsar-air-bot-vm bash deploy/p
 
 ```bash
 gcloud compute ssh pulsar-air-bot-vm --project=vm-fb-bot --zone=us-central1-a
-git clone <URL_РЕПОЗИТОРІЮ> ~/pulsar-air-bot
+git clone https://github.com/onagorniy-ui/pulsar-air-bot.git ~/pulsar-air-bot
 cd ~/pulsar-air-bot
 ```
 
